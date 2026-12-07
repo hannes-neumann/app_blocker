@@ -368,8 +368,10 @@ final class AppState {
             let isLong = completedFocusSessions % max(settings.sessionsUntilLongBreak, 1) == 0
             begin(isLong ? .longBreak : .shortBreak, source: "auto")
         case .shortBreak, .longBreak:
+            let ranOut = reason == "completed"
             if settings.autoStartFocus {
                 begin(.focus, source: "auto")
+                if ranOut { panels.showBreakOver(focusStarted: true) }
             } else {
                 // Keep the round count so the next focus phase continues the cycle.
                 ticker?.invalidate()
@@ -378,7 +380,7 @@ final class AppState {
                 remaining = 0
                 endBreak()
                 updater.phaseChanged(from: oldPhase, to: .idle)
-                askForTelemetryIfDue()
+                if ranOut { panels.showBreakOver(focusStarted: false) } else { askForTelemetryIfDue() }
             }
         case .idle:
             break

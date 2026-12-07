@@ -91,6 +91,48 @@ struct BreakView: View {
     }
 }
 
+struct BreakOverView: View {
+    @Environment(AppState.self) private var state
+    let focusStarted: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "bell.fill").foregroundStyle(.orange)
+                Text(L10n.text("breakOverTitle")).font(.headline)
+                Spacer()
+                Button { state.panels.hideBreak() } label: {
+                    Image(systemName: "xmark").font(.caption.weight(.bold))
+                        .padding(8)
+                        .contentShape(Rectangle())
+                }
+                .padding(-8)
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+            }
+            Text(L10n.text(focusStarted ? "breakOverStarted" : "breakOverBody"))
+                .font(.title3.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                if focusStarted {
+                    Button(L10n.text("breakOverOK")) { state.panels.hideBreak() }
+                        .keyboardShortcut(.defaultAction)
+                } else {
+                    Button(L10n.text("breakOverStart")) {
+                        state.panels.hideBreak()
+                        state.startFocus(source: "break_over_panel")
+                    }
+                    .keyboardShortcut(.defaultAction)
+                    Button(L10n.text("breakOverLater")) { state.panels.hideBreak() }
+                }
+            }
+        }
+        .padding(16)
+        .frame(width: 360)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
 struct BlockedHUDView: View {
     let appName: String
 
