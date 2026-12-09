@@ -171,6 +171,14 @@ final class PanelController {
         breakPanel.orderFrontRegardless()
     }
 
+    /// Shown in the place of the break panel when a break runs out, so it is not missed.
+    /// It stays until the user closes it or starts the next focus.
+    func showBreakOver(focusStarted: Bool) {
+        breakPanel.setContent(BreakOverView(focusStarted: focusStarted).environment(state))
+        breakPanel.positionTopRight()
+        breakPanel.orderFrontRegardless()
+    }
+
     /// The user closed the break panel by hand.
     func dismissBreak() {
         Analytics.track(.breakPanelClosed, ["phase": .string(state.phase.rawValue)])
