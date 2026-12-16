@@ -91,7 +91,7 @@ struct TrackedTodayCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                let blocks = tracker.blocks(on: Date())
+                let blocks = tracker.blocks(on: DayClock.now)
                 let total = blocks.reduce(0) { $0 + $1.seconds } / 60
                 let unassigned = blocks.filter { $0.projectID == nil }.reduce(0) { $0 + $1.seconds } / 60
                 let listed = Array(blocks.filter { $0.seconds >= 60 }.reversed())
@@ -335,7 +335,7 @@ struct TrackingRuleSheet: View {
                 }
             }
             if let rule {
-                let minutes = state.activity.minutesMatching(rule, since: Date())
+                let minutes = state.activity.minutesMatching(rule, since: DayClock.now)
                 Text(minutes >= 1 ? L10n.text("rulePreview", formatDuration(minutes)) : L10n.text("rulePreviewNone"))
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -378,7 +378,7 @@ struct TrackingRulesCard: View {
 
     var body: some View {
         let tracker = state.activity
-        let weekStart = Calendar.current.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+        let weekStart = Calendar.current.dateInterval(of: .weekOfYear, for: DayClock.now)?.start ?? DayClock.now
         let week = tracker.minutes(for: project.id, since: weekStart)
         VStack(alignment: .leading, spacing: 12) {
             CardHeader(title: L10n.text("autoTracking"),

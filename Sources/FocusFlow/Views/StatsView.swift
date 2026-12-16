@@ -10,7 +10,7 @@ struct InsightsPage: View {
     var body: some View {
         let goal = state.settings.dailyGoalMinutes
         let report = InsightsReport(records: state.stats.focusRecords, todos: state.todos.todos, projects: state.projects.projects,
-                                    days: range, dailyGoal: goal)
+                                    days: range, dailyGoal: goal, now: DayClock.now)
         let days = state.stats.days(range)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {

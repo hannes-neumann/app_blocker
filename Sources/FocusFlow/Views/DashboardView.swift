@@ -122,7 +122,7 @@ struct DashboardView: View {
     }
 
     private func weekMinutes(_ project: Project) -> Double {
-        let start = Calendar.current.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+        let start = Calendar.current.dateInterval(of: .weekOfYear, for: DayClock.now)?.start ?? DayClock.now
         return state.stats.focusRecords.filter { $0.projectID == project.id && $0.start >= start }
             .reduce(0) { $0 + $1.focusedSeconds / 60 }
     }
@@ -135,7 +135,7 @@ private struct OverviewPage: View {
 
     var body: some View {
         let week = InsightsReport(records: state.stats.focusRecords, todos: state.todos.todos, projects: state.projects.projects,
-                                  days: 7, dailyGoal: state.settings.dailyGoalMinutes)
+                                  days: 7, dailyGoal: state.settings.dailyGoalMinutes, now: DayClock.now)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 greeting
@@ -181,11 +181,11 @@ private struct OverviewPage: View {
     }
 
     private var greeting: some View {
-        let hour = Calendar.current.component(.hour, from: Date())
+        let hour = Calendar.current.component(.hour, from: DayClock.now)
         let key = hour < 11 ? "greetingMorning" : hour < 17 ? "greetingDay" : "greetingEvening"
         return VStack(alignment: .leading, spacing: 2) {
             Text(L10n.text(key)).font(.largeTitle.weight(.bold))
-            Text(Date().formatted(.dateTime.weekday(.wide).day().month(.wide).locale(L10n.locale)))
+            Text(DayClock.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(L10n.locale)))
                 .foregroundStyle(.secondary)
         }
     }
@@ -278,7 +278,7 @@ private struct TodayCard: View {
     var body: some View {
         let today = state.stats.todayFocusMinutes
         let goal = state.settings.dailyGoalMinutes
-        let sessions = state.stats.focusRecords.filter { Calendar.current.isDateInToday($0.start) }.count
+        let sessions = state.stats.focusRecords.filter { Calendar.current.isDate($0.start, inSameDayAs: DayClock.now) }.count
         VStack(alignment: .leading, spacing: 14) {
             Text(L10n.text("today")).font(.headline)
             HStack(spacing: 16) {
@@ -340,7 +340,7 @@ private struct TodaySessionsCard: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
-        let sessions = state.stats.focusRecords.filter { Calendar.current.isDateInToday($0.start) }.sorted { $0.start > $1.start }
+        let sessions = state.stats.focusRecords.filter { Calendar.current.isDate($0.start, inSameDayAs: DayClock.now) }.sorted { $0.start > $1.start }
         let unassigned = sessions.filter { $0.projectID == nil }.count
         VStack(alignment: .leading, spacing: 12) {
             CardHeader(title: L10n.text("todaysSessions"),
@@ -383,7 +383,7 @@ struct DayTimeline: View {
         let hours = spans.flatMap { [calendar.component(.hour, from: $0.start), calendar.component(.hour, from: $0.end)] }
         let first = max(0, min(hours.min() ?? 8, 8))
         let last = min(24, max((hours.max() ?? 18) + 1, 18))
-        let dayStart = calendar.startOfDay(for: Date())
+        let dayStart = calendar.startOfDay(for: DayClock.now)
         let span = Double(last - first) * 3600
         VStack(spacing: 4) {
             GeometryReader { geo in

@@ -87,7 +87,7 @@ final class StatsStore {
 
     /// One entry per day for the last `count` days, oldest first, including empty days.
     func days(_ count: Int) -> [DayStat] {
-        let today = calendar.startOfDay(for: Date())
+        let today = calendar.startOfDay(for: DayClock.now)
         var byDay: [Date: DayStat] = [:]
         for offset in 0..<count {
             let day = calendar.date(byAdding: .day, value: -offset, to: today)!
@@ -108,14 +108,14 @@ final class StatsStore {
     }
 
     var todayFocusMinutes: Double {
-        let today = calendar.startOfDay(for: Date())
+        let today = calendar.startOfDay(for: DayClock.now)
         return focusRecords.filter { calendar.startOfDay(for: $0.start) == today }.reduce(0) { $0 + $1.focusedSeconds / 60 }
     }
 
     /// Consecutive days with focus time, counting back from today (or yesterday if today is still empty).
     var streak: Int {
         let focusDays = Set(focusRecords.map { calendar.startOfDay(for: $0.start) })
-        var day = calendar.startOfDay(for: Date())
+        var day = calendar.startOfDay(for: DayClock.now)
         if !focusDays.contains(day) { day = calendar.date(byAdding: .day, value: -1, to: day)! }
         var count = 0
         while focusDays.contains(day) {
