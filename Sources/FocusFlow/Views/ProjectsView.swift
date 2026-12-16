@@ -24,7 +24,7 @@ struct ProjectsOverviewPage: View {
 
     var body: some View {
         let month = InsightsReport(records: state.stats.focusRecords, todos: state.todos.todos, projects: state.projects.projects,
-                                   days: 30, dailyGoal: state.settings.dailyGoalMinutes)
+                                   days: 30, dailyGoal: state.settings.dailyGoalMinutes, now: DayClock.now)
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(alignment: .firstTextBaseline) {
@@ -106,7 +106,7 @@ private struct ProjectCard: View {
 
     var body: some View {
         let records = state.stats.focusRecords.filter { $0.projectID == project.id }
-        let weekStart = Calendar.current.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+        let weekStart = Calendar.current.dateInterval(of: .weekOfYear, for: DayClock.now)?.start ?? DayClock.now
         let week = records.filter { $0.start >= weekStart }.reduce(0) { $0 + $1.focusedSeconds / 60 }
         let total = records.reduce(0) { $0 + $1.focusedSeconds / 60 }
         let openTasks = state.todos.open.filter { $0.projectID == project.id }.count
@@ -172,7 +172,7 @@ private struct ProjectCard: View {
     /// Minutes per day for the last 14 days, oldest first.
     private func sparkline(_ records: [FocusRecord]) -> [Double] {
         let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
+        let today = calendar.startOfDay(for: DayClock.now)
         var values = Array(repeating: 0.0, count: 14)
         for record in records {
             let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: record.start), to: today).day ?? 99
@@ -193,10 +193,10 @@ struct ProjectDetailPage: View {
 
     var body: some View {
         let report = InsightsReport(records: state.stats.focusRecords, todos: state.todos.todos, projects: state.projects.projects,
-                                    days: range, dailyGoal: 0, projectFilter: project.id)
+                                    days: range, dailyGoal: 0, projectFilter: project.id, now: DayClock.now)
         let allRecords = state.stats.focusRecords.filter { $0.projectID == project.id }
         let total = allRecords.reduce(0) { $0 + $1.focusedSeconds / 60 }
-        let weekStart = Calendar.current.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+        let weekStart = Calendar.current.dateInterval(of: .weekOfYear, for: DayClock.now)?.start ?? DayClock.now
         let week = allRecords.filter { $0.start >= weekStart }.reduce(0) { $0 + $1.focusedSeconds / 60 }
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
